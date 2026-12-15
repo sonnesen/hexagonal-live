@@ -6,6 +6,7 @@ import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 /**
  * Em um módulo só, o compilador não impede o hexágono de importar Spring
@@ -22,4 +23,10 @@ class HexagonIsolationTest {
                                         "jakarta.persistence..",
                                         "..adapter..",
                                         "..startup..");
+
+    /** Adaptadores são independentes entre si: cada um só conhece o hexágono. */
+    @ArchTest
+    static final ArchRule adaptersDoNotDependOnEachOther =
+            slices().matching("com.example.tasks.adapter.(*).(*)..")
+                    .should().notDependOnEachOther();
 }
