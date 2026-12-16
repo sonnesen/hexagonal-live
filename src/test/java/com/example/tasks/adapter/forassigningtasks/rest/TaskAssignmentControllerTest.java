@@ -47,9 +47,23 @@ class TaskAssignmentControllerTest {
         assertThat(assign("T-2", " ")).hasStatus(HttpStatus.BAD_REQUEST);
     }
 
+    @Test
+    void answers400ForMissingAssignee() {
+        assertThat(assignWithBody("T-2", "{}")).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void answers400ForNullAssignee() {
+        assertThat(assignWithBody("T-2", "{\"assignee\": null}")).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
     private MockMvcTester.MockMvcRequestBuilder assign(String taskId, String assignee) {
+        return assignWithBody(taskId, "{\"assignee\": \"" + assignee + "\"}");
+    }
+
+    private MockMvcTester.MockMvcRequestBuilder assignWithBody(String taskId, String body) {
         return mvc.post().uri("/tasks/{taskId}/assignment", taskId)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"assignee\": \"" + assignee + "\"}");
+                .content(body);
     }
 }
