@@ -21,8 +21,9 @@ class TaskAssignmentErrors {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 
+    /** Só a entrada HTTP inválida; outros erros ficam para o tratamento padrão (500). */
     @ExceptionHandler
-    ProblemDetail invalid(IllegalArgumentException e) {
+    ProblemDetail invalid(InvalidInput e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 }
