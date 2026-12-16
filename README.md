@@ -10,7 +10,7 @@ Stack: Java 25 · Spring Boot 4.2.0 · PostgreSQL (Docker Compose / Testcontaine
 
 ## Pré-requisitos
 
-- JDK 25
+- JDK 25 (com [SDKMAN!](https://sdkman.io), `sdk env install` instala a versão do `.sdkmanrc`)
 - Docker (o profile `jpa` e os testes do adaptador JPA usam PostgreSQL em contêiner)
 
 ## Como rodar
