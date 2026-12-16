@@ -4,7 +4,9 @@ import com.example.tasks.hexagon.EmployeeId;
 import com.example.tasks.hexagon.Task;
 import com.example.tasks.hexagon.TaskId;
 import com.example.tasks.hexagon.driven.forpersistingtasks.ForPersistingTasks;
+import com.example.tasks.hexagon.driven.forpersistingtasks.TaskUpdateConflict;
 import org.springframework.context.annotation.Profile;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -31,16 +33,21 @@ class JpaTasks implements ForPersistingTasks {
 
     @Override
     public void save(Task task) {
-        repository.save(toEntity(task));
+        try {
+            repository.save(toEntity(task));
+        } catch (OptimisticLockingFailureException e) {
+            throw new TaskUpdateConflict(task.id(), e);
+        }
     }
 
     private static Task toTask(TaskEntity entity) {
         EmployeeId assignee = entity.assignee() == null ? null : new EmployeeId(entity.assignee());
-        return Task.restore(new TaskId(entity.id()), entity.title(), entity.status(), assignee);
+        return Task.restore(new TaskId(entity.id()), entity.title(), entity.status(), assignee, entity.version());
     }
 
     private static TaskEntity toEntity(Task task) {
+        Long version = task.version().isPresent() ? task.version().getAsLong() : null;
         return new TaskEntity(task.id().value(), task.title(), task.status(),
-                task.assignee().map(EmployeeId::value).orElse(null));
+                task.assignee().map(EmployeeId::value).orElse(null), version);
     }
 }

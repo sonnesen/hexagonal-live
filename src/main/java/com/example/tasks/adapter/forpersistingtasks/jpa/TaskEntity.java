@@ -7,6 +7,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 /**
  * Modelo de persistência. Fica no adaptador: o Task do hexágono não conhece JPA.
@@ -27,14 +28,19 @@ class TaskEntity {
 
     private String assignee;
 
+    /** Trava otimista: null numa tarefa nova; o Hibernate recusa gravar sobre uma versão velha. */
+    @Version
+    private Long version;
+
     protected TaskEntity() {
     }
 
-    TaskEntity(String id, String title, TaskStatus status, String assignee) {
+    TaskEntity(String id, String title, TaskStatus status, String assignee, Long version) {
         this.id = id;
         this.title = title;
         this.status = status;
         this.assignee = assignee;
+        this.version = version;
     }
 
     String id() {
@@ -51,5 +57,9 @@ class TaskEntity {
 
     String assignee() {
         return assignee;
+    }
+
+    Long version() {
+        return version;
     }
 }
