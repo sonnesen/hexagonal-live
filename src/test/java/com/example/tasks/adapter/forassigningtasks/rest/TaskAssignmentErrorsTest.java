@@ -25,15 +25,19 @@ class TaskAssignmentErrorsTest {
             builder -> builder.setControllerAdvice(new TaskAssignmentErrors()).build());
 
     @Test
-    void illegalArgumentFromInsideTheUseCaseIsNotAClientError() throws Exception {
+    void illegalArgumentFromInsideTheUseCaseIsNotAClientError() {
         MvcTestResult result = mvc.post().uri("/tasks/{taskId}/assignment", "T-1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"assignee\": \"ana\"}")
                 .exchange();
 
+        // Sem tratamento no adaptador, quem responde é o padrão do Spring Boot:
+        // 500, sem a mensagem (server.error.include-message=never).
         assertThat(result.getUnresolvedException())
                 .as("o adaptador REST não deve tratar o erro interno como 400")
-                .isNotNull();
-        assertThat(result.getResponse().getContentAsString()).doesNotContain("detalhe interno");
+                .isNotNull()
+                .rootCause()
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("detalhe interno do servidor");
     }
 }
