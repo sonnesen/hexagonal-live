@@ -9,7 +9,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Tarefas de exemplo para a demo. Grava pela porta driven, então funciona
- * igual com o adaptador em memória e com o JPA.
+ * igual com o adaptador em memória e com o JPA. Só cria as que ainda não
+ * existem: num reinício com o banco preservado, nada é sobrescrito.
  */
 @Component
 class DemoTasks implements ApplicationRunner {
@@ -22,8 +23,15 @@ class DemoTasks implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        tasks.save(Task.open(new TaskId("T-1"), "Revisar o PR"));
-        tasks.save(Task.open(new TaskId("T-2"), "Atualizar a documentação"));
-        tasks.save(Task.open(new TaskId("T-3"), "Preparar a demo"));
+        createIfMissing("T-1", "Revisar o PR");
+        createIfMissing("T-2", "Atualizar a documentação");
+        createIfMissing("T-3", "Preparar a demo");
+    }
+
+    private void createIfMissing(String id, String title) {
+        TaskId taskId = new TaskId(id);
+        if (tasks.findById(taskId).isEmpty()) {
+            tasks.save(Task.open(taskId, title));
+        }
     }
 }
