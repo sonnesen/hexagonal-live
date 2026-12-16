@@ -27,9 +27,17 @@ class TaskAssignmentController {
     @PostMapping("/tasks/{taskId}/assignment")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void assign(@PathVariable String taskId, @RequestBody AssignmentRequest request) {
-        forAssigningTasks.assign(new TaskId(taskId), new EmployeeId(request.assignee()));
+        forAssigningTasks.assign(new TaskId(taskId), request.toEmployeeId());
     }
 
     record AssignmentRequest(String assignee) {
+
+        /** Campo ausente ou null no JSON é erro do cliente (400), não do hexágono. */
+        EmployeeId toEmployeeId() {
+            if (assignee == null) {
+                throw new IllegalArgumentException("assignee é obrigatório");
+            }
+            return new EmployeeId(assignee);
+        }
     }
 }
