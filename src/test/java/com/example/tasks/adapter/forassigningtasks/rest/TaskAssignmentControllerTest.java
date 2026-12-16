@@ -48,6 +48,11 @@ class TaskAssignmentControllerTest {
     }
 
     @Test
+    void answers400ForBlankTaskId() {
+        assertThat(assign(" ", "ana")).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
     void answers400ForMissingAssignee() {
         assertThat(assignWithBody("T-2", "{}")).hasStatus(HttpStatus.BAD_REQUEST);
     }
