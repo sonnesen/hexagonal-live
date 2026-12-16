@@ -5,7 +5,7 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 /**
@@ -15,14 +15,15 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 @AnalyzeClasses(packages = "com.example.tasks", importOptions = ImportOption.DoNotIncludeTests.class)
 class HexagonIsolationTest {
 
+    /**
+     * Lista do que é permitido, não do que é proibido: o hexágono só conhece a si
+     * mesmo e o Java. Spring, JPA, Jackson, adaptadores e startup ficam todos de fora.
+     */
     @ArchTest
     static final ArchRule hexagonDependsOnNothingOutside =
-            noClasses().that().resideInAPackage("..hexagon..")
-                    .should().dependOnClassesThat()
-                    .resideInAnyPackage("org.springframework..",
-                                        "jakarta.persistence..",
-                                        "..adapter..",
-                                        "..startup..");
+            classes().that().resideInAPackage("..hexagon..")
+                    .should().onlyDependOnClassesThat()
+                    .resideInAnyPackage("..hexagon..", "java..");
 
     /** Adaptadores são independentes entre si: cada um só conhece o hexágono. */
     @ArchTest
