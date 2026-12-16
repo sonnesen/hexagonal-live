@@ -52,9 +52,9 @@ com.example.tasks
 └── startup/     Composition Root: @SpringBootApplication e a montagem do hexágono
 ```
 
-O teste `HexagonIsolationTest` (ArchUnit) garante que o hexágono não depende
-de Spring, JPA, adaptadores nem do `startup`, e que os adaptadores não
-dependem uns dos outros.
+O teste `HexagonIsolationTest` (ArchUnit) garante que o hexágono só depende
+de si mesmo e do Java (nada de Spring, JPA, outras bibliotecas, adaptadores
+nem do `startup`), e que os adaptadores não dependem uns dos outros.
 
 ## Etapas da live
 
