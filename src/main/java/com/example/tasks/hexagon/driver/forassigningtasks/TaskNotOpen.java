@@ -8,4 +8,8 @@ public class TaskNotOpen extends RuntimeException {
     public TaskNotOpen(TaskId id) {
         super("Tarefa " + id + " não está aberta");
     }
+
+    public TaskNotOpen(TaskId id, Throwable cause) {
+        super("Tarefa " + id + " não está aberta", cause);
+    }
 }

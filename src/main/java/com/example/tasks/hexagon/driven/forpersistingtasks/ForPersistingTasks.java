@@ -13,5 +13,11 @@ public interface ForPersistingTasks {
 
     Optional<Task> findById(TaskId id);
 
+    /**
+     * Grava a tarefa. Uma tarefa lida antes ({@link Task#version()} presente) só
+     * é gravada se ninguém a gravou depois da leitura.
+     *
+     * @throws TaskUpdateConflict se a tarefa mudou desde a leitura
+     */
     void save(Task task);
 }

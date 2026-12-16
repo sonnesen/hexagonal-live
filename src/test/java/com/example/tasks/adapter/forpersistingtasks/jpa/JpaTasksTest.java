@@ -8,6 +8,7 @@ import com.example.tasks.hexagon.TaskAssigner;
 import com.example.tasks.hexagon.TaskId;
 import com.example.tasks.hexagon.TaskStatus;
 import com.example.tasks.hexagon.driven.forpersistingtasks.ForPersistingTasks;
+import com.example.tasks.hexagon.driven.forpersistingtasks.TaskUpdateConflict;
 import com.example.tasks.hexagon.driver.forassigningtasks.ForAssigningTasks;
 import com.example.tasks.hexagon.driver.forassigningtasks.TaskNotOpen;
 import com.example.tasks.startup.HexagonalLiveApplication;
@@ -62,6 +63,23 @@ class JpaTasksTest {
         Task found = tasks.findById(id).orElseThrow();
         assertThat(found.status()).isEqualTo(TaskStatus.ASSIGNED);
         assertThat(found.assignee()).contains(new EmployeeId("ana"));
+    }
+
+    @Test
+    void refusesToSaveOverAStaleVersion() {
+        TaskId id = new TaskId("T-103");
+        tasks.save(Task.open(id, "Revisar a trava otimista"));
+        Task first = tasks.findById(id).orElseThrow();
+        Task stale = tasks.findById(id).orElseThrow();
+
+        first.assignTo(new EmployeeId("ana"));
+        tasks.save(first);
+        stale.assignTo(new EmployeeId("bia"));
+
+        assertThatThrownBy(() -> tasks.save(stale)).isInstanceOf(TaskUpdateConflict.class);
+        Task stored = tasks.findById(id).orElseThrow();
+        assertThat(stored.assignee()).contains(new EmployeeId("ana"));
+        assertThat(stored.version().getAsLong()).isGreaterThan(first.version().getAsLong());
     }
 
     @Test
