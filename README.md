@@ -88,3 +88,7 @@ testes do hexágono seguem com o mock.
 - Juan Manuel Garrido de Paz, [Ports and Adapters Pattern (Hexagonal Architecture)](https://jmgarridopaz.github.io/content/hexagonalarchitecture.html)
 - Juan Manuel Garrido de Paz, [Hexagonal Architecture: An implementation guide](https://jmgarridopaz.github.io/content/hexagonalarchitecture-ig/intro.html)
 - AWS Prescriptive Guidance, [Padrão de arquitetura hexagonal](https://docs.aws.amazon.com/pt_br/prescriptive-guidance/latest/cloud-design-patterns/hexagonal-architecture.html)
+
+## Licença
+
+[MIT](LICENSE).
