@@ -60,6 +60,15 @@ class AssigningTasksTest {
     }
 
     @Test
+    void refusesAssignmentWhenAnotherOneWinsTheRace() {
+        ForAssigningTasks racingApp = new TaskAssigner(new ConcurrentAssignment(tasks, bia), notifier);
+
+        assertThatThrownBy(() -> racingApp.assign(taskId, ana)).isInstanceOf(TaskNotOpen.class);
+        assertThat(tasks.findById(taskId).orElseThrow().assignee()).contains(bia);
+        assertThat(notifier.notified()).isEmpty();
+    }
+
+    @Test
     void refusesToAssignUnknownTask() {
         assertThatThrownBy(() -> app.assign(new TaskId("T-404"), ana)).isInstanceOf(TaskNotFound.class);
         assertThat(notifier.notified()).isEmpty();
